@@ -28,61 +28,35 @@ A web app that lists 150+ developer tools organized by categories and subcategor
 
 ## How to Install and Run
 
-- **Requirements:** PHP 8.1+ with `pdo_sqlite` enabled, Composer, and Node.js if you want to build assets.
-- This project was originally developed and tested on Windows with XAMPP, so the steps below assume PHP is available through a local XAMPP install or an equivalent setup.
-- Install PHP dependencies and copy the example env:
+- **Requirement:** Docker Desktop.
+- Build and start the app from the repository root:
 
 ```bash
-composer install
-cp .env.example .env
+docker compose up --build
 ```
 
-- Use SQLite locally (recommended): edit `.env` to set the connection and file path, for example:
-
-```env
-DB_CONNECTION=sqlite
-DB_DATABASE=database/database.sqlite
-```
-
-- Create the SQLite file and set permissions if needed:
+Open `http://localhost:8080`. On first startup, Docker creates the SQLite database, runs migrations, and seeds the initial data. The SQLite database, uploaded files, and generated application key are kept in Docker volumes. Stop the app with `docker compose down`; remove the volumes as well only when you want to delete that persistent data:
 
 ```bash
-mkdir -p database
-type nul > database\database.sqlite
+docker compose down -v
 ```
 
-- Generate the application key, run migrations and seed the DB:
+To run Artisan commands in the running container:
 
 ```bash
-php artisan key:generate
-php artisan migrate --seed
+docker compose exec app php artisan migrate
 ```
-
-- Install frontend dependencies and build the assets so Laravel can generate `public/build/manifest.json`:
-
-```bash
-npm install
-npm run build
-```
-
-- If you are developing locally, you can use `npm run dev` instead of `npm run build` to serve assets through Vite.
 
 ---
 
 ## How to Use
 
-- Start the development server:
-
-```bash
-php artisan serve
-```
-
-- Open your browser at `http://127.0.0.1:8000` and use the search box to find resources by name, description, or URL.
+- Open `http://localhost:8080` and use the search box to find resources by name, description, or URL.
 - Browse categories and subcategories from the UI to see grouped resources.
 - To update or add data, edit the JSON files in `database/data/` and re-run the relevant seeders:
 
 ```bash
-php artisan db:seed --class=\Database\Seeders\CategoriesSeeder
-php artisan db:seed --class=\Database\Seeders\SubcategoriesSeeder
-php artisan db:seed --class=\Database\Seeders\ResourcesSeeder
+docker compose exec app php artisan db:seed --class='Database\Seeders\CategoriesSeeder'
+docker compose exec app php artisan db:seed --class='Database\Seeders\SubcategoriesSeeder'
+docker compose exec app php artisan db:seed --class='Database\Seeders\ResourcesSeeder'
 ```
